@@ -604,11 +604,13 @@ kbd{background:#2f2f2f;!important}
 <li><a href="#mouse-actions">Mouse actions</a></li>
 <li><a href="#tap-dance">tap-dance</a></li>
 <li><a href="#one-shot">one-shot</a></li>
+<li><a href="#roll">roll</a></li>
 <li><a href="#tap-hold">tap-hold</a></li>
 <li><a href="#macro">macro</a></li>
 <li><a href="#dynamic-macro">dynamic-macro</a></li>
 <li><a href="#caps-word">caps-word</a></li>
 <li><a href="#_unmod">unmod</a></li>
+<li><a href="#suppress-keys">suppress-keys</a></li>
 <li><a href="#fork">fork</a></li>
 <li><a href="#switch">switch</a></li>
 <li><a href="#cmd">cmd</a></li>
@@ -637,6 +639,15 @@ kbd{background:#2f2f2f;!important}
 </ul>
 </li>
 <li><a href="#definputdevices">definputdevices</a></li>
+<li><a href="#defgamepad">Game controllers</a>
+<ul class="sectlevel2">
+<li><a href="#_a_minimal_example">A minimal example</a></li>
+<li><a href="#_defgamepad">defgamepad</a></li>
+<li><a href="#gamepad-socd">SOCD</a></li>
+<li><a href="#_controller_control_names">Controller control names</a></li>
+<li><a href="#_limitations">Limitations</a></li>
+</ul>
+</li>
 <li><a href="#optional-defcfg-options">defcfg options</a>
 <ul class="sectlevel2">
 <li><a href="#danger-enable-cmd">danger-enable-cmd</a></li>
@@ -644,6 +655,7 @@ kbd{background:#2f2f2f;!important}
 <li><a href="#sequence-input-mode">sequence-input-mode</a></li>
 <li><a href="#sequence-backtrack-modcancel">sequence-backtrack-modcancel</a></li>
 <li><a href="#log-layer-changes">log-layer-changes</a></li>
+<li><a href="#log-layer-changes-name-only">log-layer-changes-name-only</a></li>
 <li><a href="#delegate-to-first-layer">delegate-to-first-layer</a></li>
 <li><a href="#movemouse-inherit-accel-state">movemouse-inherit-accel-state</a></li>
 <li><a href="#movemouse-smooth-diagonals">movemouse-smooth-diagonals</a></li>
@@ -657,6 +669,7 @@ kbd{background:#2f2f2f;!important}
 <li><a href="#allow-hardware-repeat">allow-hardware-repeat</a></li>
 <li><a href="#alias-to-trigger-on-load">alias-to-trigger-on-load</a></li>
 <li><a href="#mouse-movement-key">Linux, macOS, or Windows-interception only: mouse-movement-key</a></li>
+<li><a href="#danger-tcp-allow-keylogging">danger-tcp-allow-keylogging</a></li>
 <li><a href="#linux-only-linux-dev">Linux only: linux-dev</a></li>
 <li><a href="#linux-only-linux-dev-names-include">Linux only: linux-dev-names-include</a></li>
 <li><a href="#linux-only-linux-dev-names-exclude">Linux only: linux-dev-names-exclude</a></li>
@@ -668,10 +681,12 @@ kbd{background:#2f2f2f;!important}
 <li><a href="#linux-only-linux-use-trackpoint-property">Linux only: linux-use-trackpoint-property</a></li>
 <li><a href="#linux-only-linux-output-device-name">Linux only: linux-output-device-name</a></li>
 <li><a href="#linux-only-linux-output-device-bus-type">Linux only: linux-output-device-bus-type</a></li>
+<li><a href="#linux-only-debounce-duration">Linux only: debounce-duration and debounce-algorithm</a></li>
 <li><a href="#macos-only-macos-dev-names-include">macOS only: macos-dev-names-include</a></li>
 <li><a href="#macos-only-macos-dev-names-exclude">macOS only: macos-dev-names-exclude</a></li>
 <li><a href="#macos-only-macos-continue-if-no-devs-found">macOS only: macos-continue-if-no-devs-found</a></li>
 <li><a href="#windows-only-windows-altgr">Windows only: windows-altgr</a></li>
+<li><a href="#windows-only-windows-sync-keystates">Windows only: windows-sync-keystates</a></li>
 <li><a href="#_windows_only_windows_interception_mouse_hwid">Windows only: windows-interception-mouse-hwid</a></li>
 <li><a href="#_windows_only_windows_interception_mouse_hwids">Windows only: windows-interception-mouse-hwids</a></li>
 <li><a href="#_windows_only_windows_interception_keyboard_hwids">Windows only: windows-interception-keyboard-hwids</a></li>
@@ -750,6 +765,9 @@ See below for links to specific guide versions.</p>
 </div>
 <div class="ulist">
 <ul>
+<li>
+<p><a href="/config-1.13.0.html">v1.13.0</a></p>
+</li>
 <li>
 <p><a href="/config-1.12.0.html">v1.12.0</a></p>
 </li>
@@ -1246,6 +1264,10 @@ will also work for most keys to tell you the key name.
 It will be shown as the <code>event.code</code> field in the web page
 after you press the key.</p>
 </div>
+<div class="paragraph">
+<p>Game controller inputs have their own names, listed in
+<a href="#defgamepad">Game controllers</a>.</p>
+</div>
 </div>
 </div>
 <div class="sect1">
@@ -1440,7 +1462,7 @@ in the <code>code: &lt;number&gt;</code> section.
 (<a href="https://github.com/jtroo/kanata/releases/tag/win-keycode-tester-v0.3.0">prebuilt binary</a>)</p>
 </div>
 <div class="paragraph">
-<p>In Windows uning <code>winIOv2</code>, the winIOv2 executable variant
+<p>In Windows using <code>winIOv2</code>, the winIOv2 executable variant
 will give the correct number in the <code>code: &lt;number&gt;</code> section.</p>
 </div>
 <div class="paragraph">
@@ -1490,13 +1512,19 @@ if you are only mapping a few keys in defsrc
 instead of most of the keys on your keyboard.</p>
 </div>
 <div class="paragraph">
-<p>By default, keys excluded from <code>defsrc</code> will not work in various scenarios.
+<p>By default, keys excluded from <code>defsrc</code>
+and that aren&#8217;t found in any <code>deflayermap</code> input position
+will not work in various scenarios.
 Some examples:</p>
 </div>
 <div class="ulist">
 <ul>
 <li>
-<p>The early hold for prior <code>tap-hold-press</code> actions will not</p>
+<p>The early hold for prior <code>tap-hold-press</code> actions will not activate early</p>
+</li>
+<li>
+<p>Unprocessed keys will be sent
+before a tap-hold key finishes evaluating tap vs. hold</p>
 </li>
 <li>
 <p>Prior <code>one-shot</code> actions will not be released</p>
@@ -1690,7 +1718,10 @@ for actions such as <code>tap-hold</code>, <code>tap-dance</code>, and <code>one
 <code>defvar</code> reads pairs of items in a sequence
 where the first item in the pair is the variable name
 and the second item is a string or list.
-Variables are allowed to refer to previously defined variables.</p>
+Variables are allowed to refer to previously defined variables.
+A variable must not refer to itself,
+either directly or through other variables;
+such a cycle is reported as a configuration error.</p>
 </div>
 <div class="paragraph">
 <p>Variables can be used to substitute most values.
@@ -2571,7 +2602,7 @@ as part of <code>multi</code>.</p>
 <p><strong>Description</strong></p>
 </div>
 <div class="paragraph">
-<p>Within <code>multi</code> you can use include <code>reverse-release-order</code>
+<p>Within <code>multi</code> you can use <code>reverse-release-order</code>
 to do what the action states: reverse the typical release order from
 if you have multiple keys in multi.</p>
 </div>
@@ -3179,6 +3210,22 @@ Due to the nature of pixels being whole numbers, some values such as
 )</code></pre>
 </div>
 </div>
+<div class="paragraph">
+<p>The action <code>mousewheel-speed</code> does the same for the mouse wheel. While the key is
+pressed, the scroll distance of <code>mwheel</code> and <code>mwheel-accel</code> actions, as well as
+gamepad scrolling, is scaled by the given percentage. This also applies to
+scrolling that is already in progress, and the acceleration state of
+<code>mwheel-accel</code> is unaffected.</p>
+</div>
+<div class="listingblock">
+<div class="title">Example:</div>
+<div class="content">
+<pre class="highlight"><code>(defalias
+  wfst (mousewheel-speed 200)
+  wslw (mousewheel-speed 50)
+)</code></pre>
+</div>
+</div>
 </div>
 <div class="sect3">
 <h4 id="mouse-all-actions-example">Mouse all actions example</h4>
@@ -3551,6 +3598,94 @@ associated with it.</p>
 <p>In the scenario above, by default the on-release activation
 would trigger deactivation of one-shot;
 thus the pause processing action must be used to stop this from happening.</p>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="roll">roll</h3>
+<div class="paragraph">
+<p><strong>Reference</strong></p>
+</div>
+<div class="paragraph">
+<p>Keep keys or layers active after their input key is released,
+as long as another <code>roll</code> key with the same tag is still held.</p>
+</div>
+<div class="listingblock">
+<div class="title">Syntax:</div>
+<div class="content">
+<pre class="highlight"><code>(roll $tag $action)</code></pre>
+</div>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 75%;">
+</colgroup>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>$tag</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A string representing group membership.
+All <code>roll</code> actions with the same tag form one group.
+Different tag groups do not affect each other.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>$action</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A key, <code>XX</code>, <code>layer-while-held</code>, an output chord such as <code>C-S-lalt</code>,
+or a <code>multi</code> of these.
+Other actions are a parse error.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p><strong>Description</strong></p>
+</div>
+<div class="paragraph">
+<p>A <code>roll</code> key acts like its <code>$action</code> while held.
+When it is released, there are two cases:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Another <code>roll</code> key with the same tag is still held:
+the keys and layer of <code>$action</code> stay active.</p>
+</li>
+<li>
+<p>No other <code>roll</code> key with the same tag is held:
+the keys and layer of this key are released,
+together with every state the group was keeping.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>A <code>roll</code> key with <code>XX</code> outputs nothing.
+It can serve as an anchor that only keeps its group active.</p>
+</div>
+<div class="paragraph">
+<p>Pressing a <code>roll</code> key again while its states are kept
+takes those states back.
+They are then released like a normal press of that key.</p>
+</div>
+<div class="paragraph">
+<p><code>roll</code> can be used inside <code>tap-hold</code> variants and <code>tap-dance</code>.
+A common use is to roll home row modifiers onto a key of the same hand.</p>
+</div>
+<div class="listingblock">
+<div class="title">Example:</div>
+<div class="content">
+<pre class="highlight"><code>(defalias
+  ;; Hold d for ctrl. Hold g as an anchor for the same group.
+  ;; Hold d, hold g, release d, tap d: outputs ctrl+d.
+  d_ctl (tap-hold-release 200 200 d (roll left lctl))
+  g_anc (tap-hold-release 200 200 g (roll left XX))
+
+  ;; A separate group: holding these does not keep the group above active.
+  k_ctl (tap-hold-release 200 200 k (roll right rctl))
+  h_anc (tap-hold-release 200 200 h (roll right XX))
+
+  ;; Several keys or a layer.
+  s_cm (tap-hold-release 200 200 s (roll left (multi lctl lmet)))
+  f_nav (tap-hold-release 200 200 f (roll left (layer-while-held nav)))
+)</code></pre>
 </div>
 </div>
 </div>
@@ -4275,7 +4410,7 @@ not. This is not possible with <code>multi</code>.</p>
 </div>
 <div class="paragraph">
 <p>The <code>macro</code> action accepts one or more keys, some actions, chords, and delays
-(unit: ms).  It also accepts a list prefixed with <a href="#output-chordscombos">output chord</a>
+(unit: ms). It also accepts a list prefixed with <a href="#output-chordscombos">output chord</a>
 modifiers where the list is subject to the aforementioned restrictions.</p>
 </div>
 <div class="admonitionblock important">
@@ -4289,6 +4424,27 @@ The number keys <code>0-9</code> will be parsed as millisecond delays
 whereas in other contexts they would be parsed as key names.
 To use the numbered keys they must be aliased
 or otherwise use the key names <code>Digit0-Digit9</code>.
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>Keys may also be prefixed with <code>d:</code> to mean: "down only" (a.k.a. "press only")
+or <code>u:</code> to mean "up only" (a.k.a. "release only").</p>
+</div>
+<div class="admonitionblock important">
+<table>
+<tr>
+<td class="icon">
+<div class="title">Important</div>
+</td>
+<td class="content">
+A key that is pressed down by a macro will remain pressed
+even if the macro ends with no release, e.g. <code>(macro d:$key)</code>.
+This key can be released by another macro action that releases it,
+e.g. <code>(macro u:$key)</code> or with the action <code>(release-key $key)</code>.
+Notably pressing and releasing the same key on your keyboard
+will not release the pressed macro key.
 </td>
 </tr>
 </table>
@@ -4365,6 +4521,10 @@ needs the delay of <code>5</code> to work correctly.
   ;; alt-tab(x3) and alt-shift-tab(x3) with macro
   tfd (macro A-(tab 200 tab 200 tab))
   tbk (macro A-S-(tab 200 tab 200 tab))
+
+  ;; Maybe you use F24 as some "special" modifier by another external program.
+  ;; You can wrap some characters within the same macro with F24 and others not.
+  m24 (macro a b d:f24 c d e u:f24 f g)
 )</code></pre>
 </div>
 </div>
@@ -4733,7 +4893,7 @@ and send one or more keys.
 After the <code>unmod</code> key is released, the released modifiers are pressed again.
 The affected modifiers are: <code>lsft,rsft,lctl,rctl,lmet,rmet,lalt,ralt</code>.</p>
 </div>
-<div class="paragraph">
+<div id="unshift" class="paragraph">
 <p>A variant of <code>unmod</code> is <code>unshift</code> or <code>un⇧</code>.
 This action only releases the <code>lsft,rsft</code> keys.
 This can be useful for forcing unshifted keys while AltGr is still held.</p>
@@ -4782,6 +4942,46 @@ rather than all modifiers.</p>
 <pre class="highlight"><code>(defalias
 	;; only unshift the alt keys
 	unalt-a (unmod (lalt ralt) a)
+)</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="suppress-keys">suppress-keys</h3>
+<div class="paragraph">
+<p><strong>Reference</strong></p>
+</div>
+<div class="paragraph">
+<p>The <code>suppress-keys</code> action applies temporary suppression of the configured keys.
+When suppression is activated, release events will be sent for any key
+that is listed and that is currently pressed.
+When the suppress action is released,
+press events will be sent for any suppressed keys are still pressed.</p>
+</div>
+<div class="listingblock">
+<div class="title">Syntax:</div>
+<div class="content">
+<pre class="highlight"><code>(suppress-keys $key1 $key2 ... $keyN)</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><strong>Description</strong></p>
+</div>
+<div class="paragraph">
+<p>The <code>suppress-keys' action triggers temporary release of the configured keys.
+The concept is similar to <a href="#unshift">[unshift]</a> and <a href="#unmod">[unmod]</a>.
+Unlike those actions, `suppress-keys</code> does not contain separate parameters for
+suppressed keys vs. added keys;
+the configuration is only for suppressed keys.
+If on a single action you wish to suppress a key while also activating different keys,
+use <code>suppress-keys</code> within <code>multi</code>.</p>
+</div>
+<div class="listingblock">
+<div class="title">Example:</div>
+<div class="content">
+<pre class="highlight"><code>(defalias
+  ;; This example is equivalent to unshift
+  uns (multi (suppress-keys lsft rsft) a)
 )</code></pre>
 </div>
 </div>
@@ -4978,8 +5178,8 @@ Currently supported on macOS only.</p></td>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>cmd-exit</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Requires a binary compiled with <code>cmd</code> enabled.
-  Evaluates to true if the process exit code of the most recent <code>init-cmd</code> matches <code>$exit-code</code>.
-  The <code>$exit-code</code> parameter must be a 32 bit signed integer.</p></td>
+Evaluates to true if the process exit code of the most recent <code>init-cmd</code> matches <code>$exit-code</code>.
+The <code>$exit-code</code> parameter must be a 32 bit signed integer.</p></td>
 </tr>
 </tbody>
 </table>
@@ -5536,7 +5736,7 @@ chorded lists are supported. Other actions are not supported.</p>
 </td>
 <td class="content">
 This action requires the TCP server to be enabled via the
-<a href="#args-port"><code>-p</code> / <code>--port</code></a> command line argument.
+<a href="#args-tcp"><code>-p</code> / <code>--port</code></a> command line argument.
 If used without the TCP server enabled, a warning will be logged
 and the action will have no effect.
 </td>
@@ -5600,6 +5800,10 @@ TCP server. This is useful for:</p>
 <div class="content">
 <pre class="highlight"><code class="language-json" data-lang="json">{"MessagePush":{"message":"your-message-here"}}</code></pre>
 </div>
+</div>
+<div class="paragraph">
+<p>Clients receive these messages by default.
+A client that sends <code>Subscribe</code> receives them only if the list includes <code>MessagePush</code>.</p>
 </div>
 <div class="paragraph">
 <p>Compared to the <a href="#cmd">cmd</a> action, <code>push-msg</code> offers:</p>
@@ -5960,7 +6164,7 @@ the override will activate.
 <pre class="highlight"><code>(defoverridesv2
   ;; lctl+a will become lalt+9
   ;; except when lsft is held or other-layer is active.
-  (lctl a) (lalt 9) (lsft) (other-layer))
+  (lctl a) (lalt 9) (lsft) (other-layer)
 
   ;; lctl+b will always become lalt+0
   (lctl b) (lalt 0) () ()
@@ -6024,7 +6228,7 @@ Its parameters in order are:</p>
 Template expansion happens after file includes and before any other parsing.
 One consequence of this early parsing is that variables defined in <code>defvar</code>
 are <strong>not</strong> substituted when used inside of <code>template-expand</code>.
-This has consequences for condtional content, e.g. with <code>if-equal</code>.
+This has consequences for conditional content, e.g. with <code>if-equal</code>.
 This is discussed further in Example 5.
 </td>
 </tr>
@@ -6540,6 +6744,52 @@ press and release the virtual key.</p>
 )</code></pre>
 </div>
 </div>
+<div class="paragraph">
+<p>This still does not preemptively enable the chords of any action&#8217;s
+conditional target layer.</p>
+</div>
+<div class="paragraph">
+<p>For example: if a chord is disabled in your current layer but enabled in a
+<code>tap-hold-press</code> target layer, holding that <code>tap-hold-press</code> key does
+not allow your chord to activate unless the layer changes first.</p>
+</div>
+<div class="paragraph">
+<p>As a workaround, you may define an intermediate layer in which the chord
+is not disabled and activate that layer at the same time as your <code>tap-hold-press</code>.</p>
+</div>
+<div class="listingblock">
+<div class="title">Example:</div>
+<div class="content">
+<pre class="highlight"><code>(defcfg concurrent-tap-hold yes)
+(defsrc)
+
+(deftemplate v- (key)
+  (defvirtualkeys (concat v- $key) $key)
+  (defalias (concat v- $key)
+    (multi (on-press press-vkey (concat v- $key)) (on-release release-vkey (concat v- $key))))
+)
+
+(deflayermap (base)
+  caps (multi
+         (layer-while-held chords-allowed)
+         (tap-hold-press 150 150 bspc (layer-while-held navigation))
+       )
+)
+
+(deflayermap (navigation)
+	h left j down k up l right
+)
+
+(deflayermap (chords-allowed)
+	;; a blank deflayermap leaves all items transparent, matching your current layer
+)
+
+(t! v- esc)
+(defchordsv2
+	(j k) @v-esc 50 first-release (base) ;; disabled on base layer
+)</code></pre>
+</div>
+</div>
 </div>
 </div>
 </div>
@@ -6606,6 +6856,11 @@ Use <code>kanata --list</code> to see device hashes.</p></td>
 </tr>
 </tbody>
 </table>
+<div class="paragraph">
+<p>On macOS, <code>kanata --list</code> shows both IDs in the <code>vid:pid</code> column.
+For example, use <code>(vendor_id 0x05AC)</code> and <code>(product_id 0x0267)</code>
+for a device listed as <code>05AC:0267</code>.</p>
+</div>
 <div class="paragraph">
 <p><strong>Description</strong></p>
 </div>
@@ -6674,6 +6929,474 @@ Currently supported on macOS only. Linux support is planned.
 </td>
 </tr>
 </table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="defgamepad">Game controllers</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Game controllers can be used as input alongside your keyboard. Controller
+controls become ordinary kanata inputs, so everything you already know works
+on them: layers, <code>tap-hold</code>, chords, macros, overrides and aliases.</p>
+</div>
+<div class="paragraph">
+<p>Game controller support is built into kanata. Building on Linux needs the udev
+development headers (<code>libudev-dev</code> on Debian and Ubuntu, <code>systemd-devel</code> on
+Fedora), because the backend uses <code>libudev</code>. Static musl packaging needs a
+distribution-specific answer for that native dependency.</p>
+</div>
+<div class="sect2">
+<h3 id="_a_minimal_example">A minimal example</h3>
+<div class="paragraph">
+<p>Buttons and the d-pad need no projections beyond <code>defsrc</code>, plus a <code>defgamepad</code>
+declaration to start the controller backend. It may be empty:</p>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>(defgamepad)
+(defsrc pad-south pad-east pad-l1 pad-dpad-up)
+(deflayer base
+  spc
+  esc
+  (layer-while-held nav)
+  up)</pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Controller names are <strong>positional</strong>, not printed on the pad. <code>pad-south</code> is
+always the lower face button, so the same configuration works on a DualSense,
+an Xbox pad and a Switch Pro controller without edits — even though those
+three print <code>✕</code>, <code>A</code> and <code>B</code> on that button. Familiar aliases such as
+<code>pad-cross</code> and <code>pad-a</code> name the same control and are always accepted: they are
+one control, not three, so there is no vendor or profile setting to get wrong.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_defgamepad">defgamepad</h3>
+<div class="paragraph">
+<p>Every controller configuration requires a <code>defgamepad</code> declaration, even an
+empty one: the declaration is what starts the controller backend.
+Mapped <code>pad-*</code> input without one is a configuration error.
+The declaration describes how physical readings project onto controls; it
+never names an output key, so what a projected control does stays in your
+layers where it can differ per layer.</p>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>(defgamepad
+  (stick left  (digital (mode 4way) (debounce 8)))
+  (stick right (mouse (deadzone 0.12) (speed 1200)))
+  (dpad        (digital (mode 8way) (socd neutral)))
+  (trigger right (threshold 0.30) (scroll down (speed 30))))
+
+(defsrc pad-lstick-up pad-lstick-down pad-lstick-left pad-lstick-right pad-r2)
+(deflayer base w s a d lsft)</pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Only one <code>defgamepad</code> is allowed, and every item in it is optional.</p>
+</div>
+<div class="sect3">
+<h4 id="_device_n">(device N)</h4>
+<div class="paragraph">
+<p>Restricts the declaration to one <a href="#definputdevices"><code>definputdevices</code></a> entry.
+Without it, every connected controller feeds the same controls, which is what
+a single-controller setup wants. Controllers are matched on <code>name</code>,
+<code>vendor_id</code> and <code>product_id</code>; <code>hash</code> is a keyboard-only matcher and is
+reported as unsupported.</p>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>(definputdevices
+  1 ((name "DualSense Wireless Controller") (vendor_id 0x054c)))
+(defgamepad (device 1) (stick left (digital)))</pre>
+</div>
+</div>
+<div class="paragraph">
+<p>With more than one controller connected and no <code>(device &#8230;&#8203;)</code>, controllers
+are merged: a control is pressed while any controller holds it, and released
+when the last one lets go.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="gamepad-directional">(stick left|right &#8230;&#8203;) and (dpad &#8230;&#8203;)</h4>
+<div class="paragraph">
+<p>The two sticks and the d-pad are the same kind of thing — a control that
+points a direction — so they take the same projections. A d-pad is a stick
+that only knows nine positions.</p>
+</div>
+<div class="paragraph">
+<p>A control may take more than one projection at a time. A stick can drive the
+pointer, turn the wheel, and press a key at full deflection: each projection
+reads the same value without disturbing the others.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 20%;">
+<col style="width: 80%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Projection</th>
+<th class="tableblock halign-left valign-top">Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>(digital &#8230;&#8203;)</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Threshold crossings press <code>pad-lstick-<strong></code>, <code>pad-rstick-</strong></code> or <code>pad-dpad-*</code>.
+  On a d-pad this is the default and needs no projection item.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>(mouse &#8230;&#8203;)</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The control moves the pointer.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>(scroll &#8230;&#8203;)</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The control turns the scroll wheel.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>off</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The control does nothing. This is the default for both sticks.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p><code>digital</code> takes:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 20%;">
+<col style="width: 80%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Option</th>
+<th class="tableblock halign-left valign-top">Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>(mode 4way)</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Default. A diagonal presses two cardinal controls, the way holding two keys
+  does. Use for WASD-style movement.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>(mode 8way)</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A diagonal presses one dedicated control (<code>pad-lstick-upleft</code> and friends)
+  instead of its two components. A straight push still presses its cardinal,
+  so all eight directions are usable.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>(socd &#8230;&#8203;)</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">What to do when both directions of an axis are asserted. See
+  <a href="#gamepad-socd">SOCD</a>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>(threshold 0.50)</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Fraction of <strong>physical</strong> deflection at which a direction presses. Nothing else
+  — no deadzone, no curve — can move this point. Not accepted on a d-pad,
+  whose contacts are digital before they reach kanata.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>(debounce 8)</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Require an analog reading to remain on its new side of the threshold for this
+  many milliseconds before pressing or releasing. Default <code>0</code> acts
+  immediately. Use this to ignore a noisy threshold crossing; it adds the same
+  delay to both edges. Not accepted on a d-pad.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>A digital projection has no <code>deadzone</code>, and does not need one — the
+threshold already is one. <code>debounce</code> only decides when a crossing becomes an
+edge; it never shifts that threshold.</p>
+</div>
+<div class="paragraph">
+<p><code>mouse</code> and <code>scroll</code> take:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 20%;">
+<col style="width: 80%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Option</th>
+<th class="tableblock halign-left valign-top">Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>(deadzone 0.15)</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Radius below which the control reads as at rest, <code>0</code>–<code>1</code>. Default <code>0.15</code>.
+  Applied radially and rescaled, so the first movement past the edge produces
+  the smallest output rather than jumping, and a stick at a hardware corner is
+  normalised to the rim rather than outrunning a straight push.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>(speed 1200)</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Pixels (or wheel notches) per second at full deflection. Using a real-world
+  rate keeps the setting meaningful even though kanata samples it every 1 ms.
+  Defaults to 1000 for <code>mouse</code> and 30 for <code>scroll</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>(curve cubic)</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>linear</code>, <code>quadratic</code> or <code>cubic</code>. Steeper curves give finer control near
+  center and full speed at the rim. Default <code>cubic</code> for mouse, <code>linear</code> for
+  scroll.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>(invert-x yes)</code> / <code>(invert-y yes)</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Flip an axis. <code>mouse</code> inverts Y by default, so pushing the stick away moves
+  the pointer up the screen.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>Fractional movement accumulates between ticks, so a speed slow enough to move
+less than one pixel per tick still moves, and the average rate stays exact.</p>
+</div>
+<div class="paragraph">
+<p>Pointing a d-pad at <code>mouse</code> or <code>scroll</code> gives movement at a constant rate,
+since its contacts are always at full deflection.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_trigger_leftright">(trigger left|right &#8230;&#8203;)</h4>
+<div class="paragraph">
+<p><code>(threshold 0.30)</code> sets the point at which the trigger presses <code>pad-l2</code> /
+<code>pad-r2</code>, exactly as it does for a stick. <code>(debounce 8)</code> has the same meaning
+there: the trigger must remain across the threshold for eight milliseconds
+before its edge is emitted.</p>
+</div>
+<div class="paragraph">
+<p>A trigger is a single number rather than a vector, so a continuous projection
+has to be told which way to push:</p>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>(defgamepad (trigger right (scroll down (speed 30))))</pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The direction is <code>up</code>, <code>down</code>, <code>left</code> or <code>right</code>, and the options after it are
+the <code>mouse</code> / <code>scroll</code> options above. The band still applies, so the same
+trigger can press <code>pad-r2</code> at the top of its travel and scroll faster the
+harder it is squeezed.</p>
+</div>
+<div class="paragraph">
+<p>Most controllers report a trigger twice, once as a button and once as an
+analog axis. Both drive the same control and kanata holds it while either says
+so, so a controller that reports only one still works and one that reports
+both does not fire twice. The d-pad is unified the same way, whether the
+hardware reports it as four contacts or as a hat axis.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_button_slot_n_code">(button-slot N code)</h4>
+<div class="paragraph">
+<p>Controllers have paddles, extra hats and vendor buttons that no portable name
+can describe. <code>pad-button-0</code> through <code>pad-button-15</code> are user-assignable slots
+for them:</p>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>(defgamepad (button-slot 0 0x2c0))
+(defsrc pad-button-0)
+(deflayer base f13)</pre>
+</div>
+</div>
+<div class="paragraph">
+<p>To find the code, run kanata with debug logging and press the control; every
+control kanata cannot name is logged with the number to use here. Codes are
+specific to a device and platform, so a config using them is not portable.</p>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="gamepad-socd">SOCD</h3>
+<div class="paragraph">
+<p>A control with independent contacts — a d-pad, or a hitbox-style stick
+replacement — can assert Up and Down at once, and a user can mean it. Games
+generally cannot: an opposed pair reaches them as an impossible chord that
+they read as anything from a dead input to a crash. <code>(socd &#8230;&#8203;)</code> picks what
+kanata does about it:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 20%;">
+<col style="width: 80%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Mode</th>
+<th class="tableblock halign-left valign-top">Behaviour</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>off</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Default. Both directions reach your layers, because both contacts really
+  are down.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>neutral</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Neither direction survives — the fighting-game convention.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>last</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The most recently pressed direction wins and takes over immediately.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>first</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The direction already held wins; the newcomer waits for it to release.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>positive</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Up and Right always win.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>negative</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Down and Left always win.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>Resolution applies per axis, so a genuine diagonal is never disturbed, and per
+controller — two pads pressing opposite directions is two players, not a
+conflict.</p>
+</div>
+<div class="paragraph">
+<p>A stick reports each axis as a single signed number, so it can never cross a
+threshold in both directions at once. Kanata rejects <code>socd</code> on a stick rather
+than accepting a setting that can never do anything.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_controller_control_names">Controller control names</h3>
+<div class="paragraph">
+<p>Buttons, usable in <code>defsrc</code> alongside an empty <code>(defgamepad)</code>:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 75%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Name</th>
+<th class="tableblock halign-left valign-top">Aliases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>pad-south</code> <code>pad-east</code> <code>pad-west</code> <code>pad-north</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>pad-a</code> <code>pad-b</code> <code>pad-x</code> <code>pad-y</code>, and <code>pad-cross</code> <code>pad-circle</code>
+  <code>pad-square</code> <code>pad-triangle</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>pad-c</code> <code>pad-z</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">extra face buttons on six-button pads</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>pad-l1</code> <code>pad-r1</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>pad-lb</code> <code>pad-rb</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>pad-l2</code> <code>pad-r2</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>pad-lt</code> <code>pad-rt</code> — the triggers</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>pad-l3</code> <code>pad-r3</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>pad-lstick</code> <code>pad-rstick</code> — the stick clicks</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>pad-select</code> <code>pad-start</code> <code>pad-mode</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>pad-share</code> <code>pad-view</code> <code>pad-back</code>, <code>pad-options</code> <code>pad-menu</code>,
+  <code>pad-guide</code> <code>pad-home</code></p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>Directions. Each of <code>pad-dpad-</code>, <code>pad-lstick-</code> and <code>pad-rstick-</code> takes the
+eight suffixes <code>up</code> <code>down</code> <code>left</code> <code>right</code> <code>upleft</code> <code>upright</code> <code>downleft</code>
+<code>downright</code>. <code>pad-</code> , <code>pad-ls-</code> and <code>pad-rs-</code> are shorter forms of the same
+three prefixes.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 75%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Name</th>
+<th class="tableblock halign-left valign-top">Requires</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>pad-dpad-up</code> … <code>pad-dpad-right</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">nothing; a d-pad is digital by default</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>pad-dpad-upleft</code> … <code>pad-dpad-downright</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>(dpad (digital (mode 8way)))</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>pad-lstick-<strong></code> / <code>pad-rstick-</strong></code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>(stick left | right (digital &#8230;&#8203;))</code>, and <code>(mode 8way)</code> for the diagonals</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>pad-button-0</code> … <code>pad-button-15</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">a matching <code>(button-slot &#8230;&#8203;)</code>. <code>pb0</code> … <code>pb15</code> are shorter aliases.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>Mapping a projected control without its declaration is a configuration error
+naming the line that would fix it, rather than a controller that silently does
+nothing.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_limitations">Limitations</h3>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Controllers are not seized.</strong> Games and the desktop still receive the
+controller&#8217;s input, so kanata adds to it rather than replacing it. This is
+usually wanted for a controller, but it does mean kanata cannot suppress
+the original input the way it does for a grabbed keyboard.</p>
+</li>
+<li>
+<p><strong>No motion or gyro data.</strong> The controller backend exposes none, so there is
+no way to project a lean onto a key.</p>
+</li>
+<li>
+<p><strong>On Windows, only XInput-compatible controllers.</strong> The XInput backend is
+used rather than Windows.Gaming.Input because WGI only delivers input to
+the focused window, which a background daemon never has.</p>
+</li>
+<li>
+<p><strong>Adding controller input to a running instance needs a restart.</strong> This means
+adding <code>defgamepad</code> to a config that had none, adding the first mapped
+<code>pad-<strong></code> input alongside it, or changing controller selection with
+<code>(device N)</code>. Mapped <code>pad-</strong></code> input without any <code>defgamepad</code> is rejected at
+parse time. Other changes take effect on live reload.</p>
+</li>
+<li>
+<p><strong><code>process-unmapped-keys</code> never claims controller inputs.</strong> Controller inputs
+must be named in <code>defsrc</code>, the same way mouse buttons are.</p>
+</li>
+<li>
+<p><strong>Controller controls cannot be used as output.</strong> They name a physical control
+on a pad, not a scancode any operating system can be asked to emit.</p>
+</li>
+</ul>
+</div>
 </div>
 </div>
 </div>
@@ -6823,6 +7546,30 @@ when experimenting vs. stable usage.</p>
 </div>
 </div>
 <div class="sect2">
+<h3 id="log-layer-changes-name-only">log-layer-changes-name-only</h3>
+<div class="paragraph">
+<p>By default (disabled), the <strong>entire definition</strong> of the layer will be printed to the log.
+Enable this option to only print the <strong>name</strong> of the layer instead.</p>
+</div>
+<div class="paragraph">
+<p>The default is useful if your config consists mostly of <code>deflayer`s, as each layer definition can usually be cleanly displayed on a single screen.
+Layers defined with `deflayermap</code> tend to be much taller, so if your config mostly consists of those, you may not want them to bloat up your log output, and prefer to only see the layer name instead of its full definition.</p>
+</div>
+<div class="paragraph">
+<p>The <code>--log-layer-changes</code> command line argument overrides <code>log-layer-changes</code> (whether layers are printed) but doesn&#8217;t touch <code>log-layer-changes-name-only</code> (how layers are printed).
+So, you could for example enable <code>log-layer-changes-name-only</code> but disable <code>log-layer-changes</code> in your config.
+Then, whenever you would use <code>--log-layer-changes</code>, each layer would be printed with only its name.</p>
+</div>
+<div class="listingblock">
+<div class="title">Example:</div>
+<div class="content">
+<pre class="highlight"><code>(defcfg
+  log-layer-changes-name-only yes
+)</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
 <h3 id="delegate-to-first-layer">delegate-to-first-layer</h3>
 <div class="paragraph">
 <p>By default, transparent keys on layers
@@ -6853,9 +7600,18 @@ in the configuration, which is the active layer on startup.</p>
 state for vertical and horizontal axes separately.</p>
 </div>
 <div class="paragraph">
-<p>When this setting is enabled, <code>movemouse-accel</code> will behave exactly like mouse movements in <a href="https://qmk.fm">QMK</a>,
+<p>When this setting is enabled, <code>movemouse-accel</code> will behave like mouse movements in <a href="https://qmk.fm">QMK</a>,
 i.e. the acceleration state of new mouse
 movement actions will be inherited if others are already being pressed.</p>
+</div>
+<div class="paragraph">
+<p>Reversing direction on an axis (for example switching from
+<code>movemouse-accel-left</code> to <code>movemouse-accel-right</code>) never carries over the
+speed built up in the direction being reversed out of. If a movement on the
+other axis is still being pressed, the new direction inherits that axis&#8217;s
+acceleration as usual. Otherwise the acceleration starts over from the
+minimum distance. This matches QMK&#8217;s behavior after
+<a href="https://github.com/qmk/qmk_firmware/issues/4242" class="bare">https://github.com/qmk/qmk_firmware/issues/4242</a> was fixed.</p>
 </div>
 <div class="listingblock">
 <div class="title">Example:</div>
@@ -7240,6 +7996,19 @@ touchscreens, drawing tablets and some mouse replacement or
 accessibility software, are ignored. Scrolling events and mouse
 buttons are also ignored.</p>
 </div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<div class="title">Note</div>
+</td>
+<td class="content">
+On Linux the <a href="https://github.com/tompassarelli/glide">Glide project</a>
+can integrate touchpad gestures with Kanata.
+</td>
+</tr>
+</table>
+</div>
 <div class="paragraph">
 <p>The intended use of these events is to provide a way to automatically
 enable a mouse keys layer while mousing, which can be disabled by a
@@ -7291,6 +8060,25 @@ Monitoring permission in System Settings &gt; Privacy &amp; Security.</p>
 (deflayer mouse-layer
   mlft  mmid  mrgt
   @mhld
+)</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="danger-tcp-allow-keylogging">danger-tcp-allow-keylogging</h3>
+<div class="paragraph">
+<p>With TCP enabled,
+clients can subscribe to events that contain your key outputs.
+To ensure that users understand what they are opting into,
+this is disabled by default.
+Sending key events over TCP can be enabled
+by setting this configuration to: yes.</p>
+</div>
+<div class="listingblock">
+<div class="title">Example:</div>
+<div class="content">
+<pre class="highlight"><code>(defcfg
+  danger-tcp-allow-keylogging yes
 )</code></pre>
 </div>
 </div>
@@ -7364,7 +8152,7 @@ Device names that do not exist in the list will be ignored.</p>
 <div class="paragraph">
 <p>Device paths are not supported by this option; instead use the device names
 as output by Kanata during startup.  Launch Kanata with a
-<a href="#minimal-configuration">minimal configuration</a> (any use of a <code>linux-dev*</code>
+<a href="#minimal-config">minimal configuration</a> (any use of a <code>linux-dev*</code>
 option may hide devices) and look for lines beginning with "registering":</p>
 </div>
 <div class="listingblock">
@@ -7614,6 +8402,63 @@ Thus the output bus type is configurable.</p>
 </div>
 </div>
 <div class="sect2">
+<h3 id="linux-only-debounce-duration">Linux only: debounce-duration and debounce-algorithm</h3>
+<div class="paragraph">
+<p>Debouncing filters out keyboard 'chatter' or 'double taps':
+a faulty key switch that reports several presses or releases for one physical press.
+<code>debounce-duration</code> sets the debounce time in milliseconds.
+The default, 0, turns debouncing off.</p>
+</div>
+<div class="paragraph">
+<p>Debouncing applies to every key event from the devices kanata reads,
+before kanata does anything else with it,
+so it also covers keys that are not in <code>defsrc</code>.
+Scroll events are not debounced.</p>
+</div>
+<div class="paragraph">
+<p><code>debounce-algorithm</code> selects how key events are filtered.
+The names follow
+<a href="https://github.com/qmk/qmk_firmware/blob/master/docs/feature_debounce_type.md">QMK&#8217;s debounce types</a>.
+Debounce times apply to each key separately.</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>asym_eager_defer_pk</code> (default): a press is sent immediately,
+and further presses of that key within the debounce time are ignored.
+A release is sent once the key has stayed released for the debounce time.
+This adds no delay to key presses.</p>
+</li>
+<li>
+<p><code>sym_eager_pk</code>: any change is sent immediately,
+then the key is ignored for the debounce time.
+If the key ended up in a different state by then, that state is sent.</p>
+</li>
+<li>
+<p><code>sym_defer_pk</code>: a change is sent once the key has stayed in its new state
+for the debounce time.
+Every press and release is delayed by the debounce time.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Debouncing applies to all devices kanata reads,
+so prefer the default unless a keyboard needs otherwise.</p>
+</div>
+<div class="paragraph">
+<p>Live reload does not apply changes to these options. Restart kanata instead.</p>
+</div>
+<div class="listingblock">
+<div class="title">Example:</div>
+<div class="content">
+<pre class="highlight"><code>(defcfg
+  debounce-duration 25 ;; Set debounce duration to 25ms
+  debounce-algorithm asym_eager_defer_pk
+)</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
 <h3 id="macos-only-macos-dev-names-include">macOS only: macos-dev-names-include</h3>
 <div class="paragraph">
 <p>This option defines a list of device names that should be included.
@@ -7731,7 +8576,7 @@ You can use one of the listed values to change what kanata does with the key:</p
 within <a href="#process-unmapped-keys"><code>defcfg</code></a> you should use
 <code>process-unmapped-keys (all-except lctl ralt))</code> or <code>process-unmapped-keys no</code>
 <strong>and</strong> also omit both <code>ralt</code> and <code>lctl</code> from <code>defsrc</code>
-and any <a href="#deflayermap"><code>deflayermap</code></a> <code>$input</code> position.</p>
+and any <a href="#_deflayermap"><code>deflayermap</code></a> <code>$input</code> position.</p>
 </div>
 <div class="listingblock">
 <div class="title">Example:</div>
@@ -7775,6 +8620,56 @@ you may be able to script your own workaround.
 </td>
 </tr>
 </table>
+</div>
+</div>
+<div class="sect2">
+<h3 id="windows-only-windows-sync-keystates">Windows only: windows-sync-keystates</h3>
+<div class="paragraph">
+<p>By default Kanata on Windows without Interception
+has behaviour to check against the Windows operating system
+and try to synchronize known keys where they differ
+between the OS and Kanata.
+This is because of limitations in the Windows keyboard APIs
+where Kanata is not guaranteed to see all events.
+However, likewise due to limitations in the APIs,
+even this sync mechanism is not perfect.
+If the sync behaviour is causing issues, set it to <code>none</code>.</p>
+</div>
+<div class="paragraph">
+<p>You can suspect that issues are happening
+if you see the below message in the Kanata logs:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code>Unexpected keycode is pressed in kanata but not in Windows. Clearing kanata states: SOME_KEY</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Options:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>none</code></p>
+</li>
+<li>
+<p><code>clear-kanata-states</code></p>
+</li>
+<li>
+<p><code>clear-kanata-and-os-states</code></p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>The default is <code>clear-kanata-states</code>.</p>
+</div>
+<div class="listingblock">
+<div class="title">Example:</div>
+<div class="content">
+<pre class="highlight"><code>(defcfg
+  windows-sync-keystates none
+)</code></pre>
+</div>
 </div>
 </div>
 <div class="sect2">
@@ -8043,6 +8938,7 @@ a non-applicable operating system.</p>
   sequence-input-mode visible-backspaced
   sequence-backtrack-modcancel no
   log-layer-changes no
+  log-layer-changes-name-only no
   delegate-to-first-layer yes
   movemouse-inherit-accel-state yes
   movemouse-smooth-diagonals yes
@@ -8110,6 +9006,101 @@ The source of truth is the
 <div class="paragraph">
 <p>You may also be interested in the
 <a href="https://github.com/jtroo/kanata/blob/main/example_tcp_client/src/main.rs">example client</a>.</p>
+</div>
+<div class="sect3">
+<h4 id="_command_line_client_kanata_msg">Command-line client: <code>kanata msg</code></h4>
+<div class="paragraph">
+<p><code>kanata msg</code> sends one message to a running kanata and exits.
+It waits until kanata has processed the message
+and exits with a non-zero code if anything failed,
+e.g. an unknown layer or virtual key name,
+which makes it suitable for scripts.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code>kanata msg -p 7070 change-layer nav
+kanata msg -p 7070 act-on-fake-key email-sig tap
+kanata msg -p 7070 reload --skip-wait
+kanata msg -p 7070 --json current-layer
+kanata msg -p 7070 event-stream | jq -c 'select(.LayerChange)'</code></pre>
+</div>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 66.6667%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Subcommand</th>
+<th class="tableblock halign-left valign-top">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>list-layers</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Print the names of all layers, one per line.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>current-layer</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Print the name of the active layer.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>current-layer-info</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Print the configuration text of the active layer.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>list-fake-keys</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Print the names of all virtual keys, one per line.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>hello</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Print the kanata version, protocol version and capabilities.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>change-layer &lt;NAME&gt;</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Change the base layer. Fails if the layer does not exist and lists the available layers.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>act-on-fake-key &lt;NAME&gt; [ACTION]</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Act on a virtual key. <code>ACTION</code> is <code>press</code>, <code>release</code>, <code>tap</code> or <code>toggle</code> (default <code>tap</code>). Fails if the key does not exist.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>set-mouse &lt;X&gt; &lt;Y&gt;</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Move the mouse cursor to an absolute position. Failures are not reported because kanata does not reply to it.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>reload [--skip-wait]</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Reload the current configuration file.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>reload-next [--skip-wait]</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Reload the next configuration file.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>reload-prev [--skip-wait]</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Reload the previous configuration file.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>reload-num &lt;INDEX&gt; [--skip-wait]</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Reload the configuration file at a zero-based index of the <code>--cfg</code> list.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>reload-file &lt;PATH&gt; [--skip-wait]</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Reload a configuration file passed with <code>--cfg</code>. Relative paths are resolved by the kanata process.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>event-stream</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Print every message from kanata as a JSON line until the connection closes, then exit with a non-zero code.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>Replies are printed as plain text; pass <code>--json</code> to print the raw JSON lines instead.
+A reload succeeds only if it finishes successfully within <code>--timeout-ms</code> (default 5000).
+With <code>--skip-wait</code>, it succeeds as soon as kanata accepts the request.
+Run <code>kanata msg --help</code> for all options.</p>
+</div>
 </div>
 <div class="sect3">
 <h4 id="_tcp_protocol_overview">TCP Protocol Overview</h4>
@@ -8276,7 +9267,7 @@ echo '{"ActOnFakeKey":{"name":"email-sig","action":"Tap"}}' | nc localhost 7070<
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>{"ReloadFile":{"path":"/path/to/config.kbd"}}</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Load a specific configuration file by path.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Load a configuration file passed with <code>--cfg</code>, by path.</p></td>
 </tr>
 </tbody>
 </table>
@@ -8362,6 +9353,14 @@ echo '{"ActOnFakeKey":{"name":"email-sig","action":"Tap"}}' | nc localhost 7070<
 </tr>
 </tbody>
 </table>
+<div class="paragraph">
+<p>By default, a client receives <code>LayerChange</code>, <code>ConfigFileReload</code> and <code>MessagePush</code>.
+A client can choose the notifications it receives with
+<code>{"Subscribe":["LayerChange","MessagePush"]}</code>.
+The list replaces the current selection; an empty list turns all of them off.
+Valid options are <code>LayerChange</code>, <code>ConfigFileReload</code>, <code>MessagePush</code>, <code>HoldActivated</code> and <code>TapActivated</code>.
+<code>HoldActivated</code> and <code>TapActivated</code> require <a href="#danger-tcp-allow-keylogging">danger-tcp-allow-keylogging</a>.</p>
+</div>
 </div>
 <div class="sect4">
 <h5 id="_query_responses">Query Responses</h5>
@@ -8588,6 +9587,12 @@ Press the virtual key if it is not already pressed, otherwise release it.</p>
 </ul>
 </div>
 <div class="paragraph">
+<p>To release every virtual key that is currently pressed,
+for example after toggling several of them,
+use the standalone action <code>release-all-virtualkeys</code> or its short form <code>release-all-vkeys</code>.
+Virtual keys that are not pressed are left alone.</p>
+</div>
+<div class="paragraph">
 <p>A virtual key can be defined in a <code>defvirtualkeys</code> configuration entry.
 Configuring this entry is similar to <code>defalias</code>,
 but you cannot make use of aliases inside to shorten an action.
@@ -8635,10 +9640,11 @@ to only start based on having all keyboard keys be released.</p>
 
   isf (on-idle 1000 tap-vkey sft)
   hfd (hold-for-duration 1000 met)
+  rav release-all-vkeys
 )
 
 (deflayer use-virtual-keys
-  @psf @rsf @tal @mac a s d f @isf @hfd
+  @psf @rsf @tal @mac a s d f @isf @hfd @rav
 )</code></pre>
 </div>
 </div>
@@ -8876,7 +9882,7 @@ all be pressed before any are released in order to match the sequence.</p>
 <div class="listingblock">
 <div class="title">Example:</div>
 <div class="content">
-<pre class="highlight"><code>(defvirtualkey hello (macro h (unshift e l) 5 (unshift l o)))
+<pre class="highlight"><code>(defvirtualkeys hello (macro h (unshift e l) 5 (unshift l o)))
 (defseq hello (O-(h l o)))</code></pre>
 </div>
 </div>
@@ -9026,7 +10032,7 @@ to read about how chords in sequences behave.</p>
 <div class="sect2">
 <h3 id="input-chords">Input chords</h3>
 <div class="paragraph">
-<p>Not to be confused with <a href="#output-chords-combos">output chords</a>, <code>chord</code>
+<p>Not to be confused with <a href="#output-chordscombos">output chords</a>, <code>chord</code>
 actions allow you to perform various actions based on which specific combination
 of input keys are pressed together. Such an unordered combination of keys
 is called a "chord". Each chord can perform a different action, allowing you
@@ -9254,13 +10260,13 @@ This can simplify launching the app on user login by placing a <code>.lnk</code>
 at <code>%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup</code>, show custom icon indicator per config</p>
 </div>
 <div class="paragraph">
-<p><span class="image"><img src="https://github.com/jtroo/kanata/blob/main/docs/win-tray/win-tray-screen.png" alt="icon indicator per config" width="477" height="129"></span></p>
+<p><span class="image"><img src="https://raw.githubusercontent.com/jtroo/kanata/main/docs/win-tray/win-tray-screen.png" alt="icon indicator per config" width="477" height="129"></span></p>
 </div>
 <div class="paragraph">
 <p>as well as dynamic icon indicator per layer (might need to click on the gif below to play)</p>
 </div>
 <div class="paragraph">
-<p><span class="image"><img src="https://github.com/jtroo/kanata/blob/main/docs/win-tray/win-tray-layer-change.gif" alt="icon indicator per layer" width="33" height="35"></span></p>
+<p><span class="image"><img src="https://raw.githubusercontent.com/jtroo/kanata/main/docs/win-tray/win-tray-layer-change.gif" alt="icon indicator per layer" width="33" height="35"></span></p>
 </div>
 <div class="paragraph">
 <p>(see <a href="#windows-only-win-tray">Windows only: win-tray</a>). It also supports (re)loading configs.</p>
@@ -9307,6 +10313,14 @@ The format of this view may change. Emoji output may break vertical alignment.
 </td>
 </tr>
 </table>
+</div>
+<div class="paragraph">
+<p>For scripts, run <code>kanata_simulated_input --json -c sim.kbd -s sim.txt</code>.
+Standard output contains a JSON object with <code>events</code>, <code>finalLayer</code>, and
+<code>duration_ms</code>. Each event has a <code>type</code> and a timestamp <code>t</code> in milliseconds
+since the start of the simulation. When multiple simulation files are
+provided, the tool prints an array of results in file order. Logs go to
+standard error. <code>--json</code> and <code>--out</code> are mutually exclusive.</p>
 </div>
 <div class="paragraph">
 <p>For more details download the files below and run <code>kanata_simulated_input -c sim.kbd -s sim.txt</code><br>
@@ -9574,6 +10588,38 @@ dy 2	Tuesday
  w  a	Washington
 gi	git
 gi f p	git fetch -p</code></pre>
+</div>
+</div>
+<div id="zippy-change-config" class="paragraph">
+<p><strong>Changing the configuration at runtime</strong></p>
+</div>
+<div class="paragraph">
+<p>The <code>zippy-change-config</code> action switches the zippychord dictionary
+and options while kanata runs.
+It takes name-value pairs.
+The names are the <code>defzippy</code> option names
+and <code>dictionary $zippy-filename</code>, which replaces the zippy file.
+Only this action uses <code>dictionary</code>;
+<code>defzippy</code> keeps its file name as the first item.
+Each name can occur only once.
+Options that the action does not name keep their values from <code>defzippy</code>.
+The action with no pairs goes back to the <code>defzippy</code> configuration.
+A switch discards the zippy state in progress:
+a pending chord, a smart-space and the followups.
+Kanata validates each <code>zippy-change-config</code> action
+when it loads the configuration, so <code>defzippy</code> must exist.
+As with <code>defzippy</code>, a dictionary file that does not exist
+gives an empty dictionary.
+A live reload goes back to the <code>defzippy</code> configuration.</p>
+</div>
+<div class="listingblock">
+<div class="title">Sample kanata configuration</div>
+<div class="content">
+<pre class="highlight"><code>(defzippy zippy-en.txt smart-space full)
+(defalias
+  zen (zippy-change-config)
+  zde (zippy-change-config dictionary zippy-de.txt smart-space add-space-only)
+)</code></pre>
 </div>
 </div>
 <div class="paragraph">
